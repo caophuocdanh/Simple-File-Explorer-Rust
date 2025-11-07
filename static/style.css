@@ -1,6 +1,6 @@
 
 body {
-    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', 'Helvetica Neue', sans-serif;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     background-color: #f0f2f5;
     color: black; /* Toàn bộ web là đen/trắng */
     margin: 0;
@@ -100,7 +100,14 @@ body {
 .col-size { flex: 1; min-width: 80px; justify-content: flex-end; }
 .col-actions { flex: 1.5; min-width: 160px; justify-content: center; }
 
-.name-wrapper { display: flex; align-items: center; }
+.name-wrapper {
+    display: flex;
+    align-items: center;
+    word-break: break-all;
+}
+.name-wrapper span:nth-child(2) {
+    padding-right: 1rem;
+}
 .col-icon {
     font-size: 1.6em;
     margin-right: 10px;
