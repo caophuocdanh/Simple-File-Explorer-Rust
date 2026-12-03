@@ -214,3 +214,51 @@ body {
     height: 1px;
     overflow: hidden;
 }
+
+/* --- Upload Panel --- */
+.upload-toggle-btn,
+.upload-start-btn {
+    font-family: inherit;
+    font-size: 0.9em;
+    font-weight: 600;
+    padding: 5px 12px;
+    border: 1px solid black;
+    border-radius: 6px;
+    background-color: #fff;
+    color: black;
+    cursor: pointer;
+    margin-left: 12px;
+}
+.upload-toggle-btn:hover,
+.upload-start-btn:hover {
+    background-color: black;
+    color: #fff;
+}
+.upload-start-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+.upload-panel {
+    background-color: #fff;
+    border: 1px solid #d1d1d1;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+}
+.upload-panel.hidden {
+    display: none;
+}
+.upload-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.upload-start-btn {
+    margin-left: 0;
+}
+.upload-status {
+    margin-top: 8px;
+    font-size: 0.9em;
+    color: #333;
+}

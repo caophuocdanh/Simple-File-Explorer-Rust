@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>500 - Lỗi Máy Chủ Nội Bộ</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ static_css_url }}">
     <style>
         .error-container { text-align: center; padding: 50px 20px; max-width: 600px; margin: 40px auto; background-color: #fff; border: 1px solid #d1d1d1; border-radius: 8px; }
         .error-container h1 { font-size: 6em; margin: 0; color: #dc3545; }
@@ -19,7 +19,7 @@
         <h1>500</h1>
         <h2>Oops! Có lỗi xảy ra ở máy chủ.</h2>
         <p>Chúng tôi rất tiếc, đã có một sự cố ngoài ý muốn xảy ra. Chúng tôi đã ghi nhận lại lỗi và sẽ sớm khắc phục.</p>
-        <a href="{{ url_for('list_directory') }}">Quay về trang chủ</a>
+        <a href="{{ home_url }}">Quay về trang chủ</a>
     </div>
 </body>
 </html>

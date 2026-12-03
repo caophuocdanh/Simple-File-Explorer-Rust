@@ -1,0 +1,3 @@
+[client]
+# Địa chỉ server (IP và port) mà upload-client kết nối tới
+server = "http://127.0.0.1:5006"

@@ -1,0 +1,47 @@
+[package]
+name = "simple-file-explorer"
+version = "26.1203.1947"
+edition = "2021"
+default-run = "simple-file-explorer"
+build = "build.rs"
+
+[[bin]]
+name = "simple-file-explorer"
+path = "src/main.rs"
+
+[[bin]]
+name = "upload-client"
+path = "src/bin/upload_client.rs"
+
+[dependencies]
+axum = { version = "0.8", features = ["multipart"] }
+chrono = "0.4"
+mime_guess = "2"
+minijinja = { version = "2", features = ["loader"] }
+percent-encoding = "2"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "multipart", "json", "native-tls"] }
+rfd = "0.18"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tokio-util = { version = "0.7", features = ["io"] }
+toml = "0.8"
+tower = "0.5"
+tower-http = { version = "0.6", features = ["compression-full", "fs"] }
+tracing = "0.1"
+walkdir = "2"
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_System_Console",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_Controls",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+winreg = "0.56"
+zip = "2"
+
+[build-dependencies]
+chrono = "0.4"

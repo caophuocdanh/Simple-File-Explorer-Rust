@@ -1,0 +1,19 @@
+[server]
+# IP lắng nghe: "0.0.0.0" cho phép truy cập từ mọi máy trong LAN, "127.0.0.1" chỉ chạy nội bộ
+host = "0.0.0.0"
+# Cổng chạy server (tham số dòng lệnh nếu truyền sẽ ghi đè giá trị này)
+port = 5006
+# Tự động chạy server ngay khi mở ứng dụng
+auto_start = true
+# Tự động khởi động ứng dụng cùng Windows (HKCU\...\Run)
+start_with_windows = false
+# Thu nhỏ cửa sổ thay vì tắt server khi bấm nút Đóng (X)
+minimize_on_close = true
+# Thu nhỏ vào khay hệ thống (System Tray) khi đóng
+minimize_to_tray = true
+
+[storage]
+# Thư mục gốc chia sẻ file
+shared_dir = "files"
+# Thư mục lưu file upload từ upload-client / POST /upload
+upload_dir = "files/Temps"

@@ -10,30 +10,30 @@
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ request.url }}">
+    <meta property="og:url" content="{{ request_url }}">
     <meta property="og:title" content="danhcp - File Explorer{% if current_path %} - {{ current_path }}{% endif %}">
     <meta property="og:description" content="Bộ sưu tập phần mềm và ứng dụng miễn phí, an toàn cho mọi nhu cầu. Tìm và tải về những công cụ cần thiết được chọn lọc kỹ lưỡng cho công việc và học tập.">
-    <meta property="og:image" content="{{ url_for('static', filename='2882550.jpg', _external=True) }}">
+    <meta property="og:image" content="{{ static_image_url }}">
     <meta property="og:image:type" content="image/jpeg">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="{{ url_for('static', filename='2882550.jpg', _external=True) }}">
+    <meta name="twitter:image" content="{{ static_image_url }}">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ static_css_url }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" integrity="sha512-Fo3rlrZj/k7ujTnHg4CGR2D7kSs0v4LLanw2qksYuRlEzO+tcaEPQogQ0KaoGN26/zrn20ImR1DfuLWnOo7aBA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📁</text></svg>">
-    <link rel="apple-touch-icon" href="{{ url_for('static', filename='2882550.jpg') }}">
+    <link rel="apple-touch-icon" href="{{ static_icon_url }}">
 </head>
 <body>
     <div class="container">
         <h1 class="page-title">Bộ sưu tập Phần mềm và Ứng dụng</h1>
         <header class="breadcrumb">
             <nav class="breadcrumb-nav" aria-label="breadcrumb">
-                <a href="{{ url_for('list_directory', subpath='') }}" class="breadcrumb-part">Home</a>
+                <a href="/" class="breadcrumb-part">Home</a>
                 {% for crumb in breadcrumbs %}
                     <span class="breadcrumb-separator">›</span>
-                    <a href="{{ url_for('list_directory', subpath=crumb.path) }}" class="breadcrumb-part">{{ crumb.name }}</a>
+                    <a href="{{ crumb.url }}" class="breadcrumb-part">{{ crumb.name }}</a>
                 {% endfor %}
             </nav>
             {% if total_size %}
@@ -41,13 +41,23 @@
                 Total: <strong>{{ total_size }}</strong>
             </div>
             {% endif %}
+            <button type="button" id="upload-toggle-btn" class="upload-toggle-btn" title="Upload files">
+                <i class="fas fa-upload"></i> Upload
+            </button>
         </header>
+
+        <section id="upload-panel" class="upload-panel hidden" data-current-path="{{ current_path }}">
+            <div class="upload-controls">
+                <input type="file" id="upload-file-input" multiple>
+                <button type="button" id="upload-start-btn" class="upload-start-btn">Tải lên thư mục hiện tại</button>
+            </div>
+            <div id="upload-status" class="upload-status"></div>
+        </section>
 
         <main class="file-list">
             <div class="file-item header-only">
-                {% macro sort_link(sort_key, text) %}
-                    {% set next_order = 'desc' if sort_by == sort_key and sort_order == 'asc' else 'asc' %}
-                    <a href="{{ url_for('list_directory', subpath=current_path, sort=sort_key, order=next_order) }}">
+                {% macro sort_link(sort_key, sort_url, text) %}
+                    <a href="{{ sort_url }}">
                         {{ text }}
                         {% if sort_by == sort_key %}
                             <span class="sort-arrow">{% if sort_order == 'asc' %}<i class="fas fa-sort-up"></i>{% else %}<i class="fas fa-sort-down"></i>{% endif %}</span>
@@ -56,15 +66,15 @@
                 {% endmacro %}
 
                 <div class="col col-no">No.</div>
-                <div class="col col-name">{{ sort_link('name', 'Name') }}</div>
-                <div class="col col-date">{{ sort_link('date', 'Date modified') }}</div>
-                <div class="col col-type">{{ sort_link('type', 'Type') }}</div>
-                <div class="col col-size">{{ sort_link('size', 'Size') }}</div>
+                <div class="col col-name">{{ sort_link('name', sort_urls.name, 'Name') }}</div>
+                <div class="col col-date">{{ sort_link('date', sort_urls.date, 'Date modified') }}</div>
+                <div class="col col-type">{{ sort_link('type', sort_urls.type, 'Type') }}</div>
+                <div class="col col-size">{{ sort_link('size', sort_urls.size, 'Size') }}</div>
                 <div class="col col-actions">Actions</div>
             </div>
 
-            {% if current_path %}
-            <div class="file-item is-dir parent-dir-item" onclick="window.location='{{ url_for('list_directory', subpath=parent_path) }}'">
+            {% if has_current_path %}
+            <div class="file-item is-dir parent-dir-item" data-nav="{{ parent_url }}" onclick="window.location=this.dataset.nav">
                 <div class="col col-no"></div>
                 <div class="col col-name">
                     <span class="col-icon"><i class="fas fa-folder-open"></i></span>
@@ -78,9 +88,10 @@
             {% endif %}
 
             {% for item in items %}
-                <div class="file-item {% if item.is_dir %}is-dir{% else %}is-file{% endif %}" 
-                    {% if item.is_dir %} 
-                        onclick="window.location='{{ url_for('list_directory', subpath=(current_path + '/' + item.name) if current_path else item.name) }}'" 
+                <div class="file-item {% if item.is_dir %}is-dir{% else %}is-file{% endif %}"
+                    {% if item.is_dir %}
+                        data-nav="{{ item.nav_url }}"
+                        onclick="window.location=this.dataset.nav"
                     {% endif %}>
                     
                     <div class="col col-no">{{ loop.index }}</div>
@@ -109,17 +120,18 @@
 
                     <div class="col col-actions">
                         {% if not item.is_dir %}
-                             <a href="{{ url_for('download_file', filepath=(current_path + '/' + item.name) if current_path else item.name) }}"
+                             <a href="{{ item.download_url }}"
                                class="action-btn download-btn"
                                title="Download"
                                onclick="event.stopPropagation();"><i class="fas fa-download"></i></a>
                              <a href="#"
                                class="action-btn copy-btn"
                                title="Copy link"
-                               onclick="copyLink(this, event, '{{ url_for('download_file', filepath=(current_path + '/' + item.name) if current_path else item.name, _external=True) }}')"><i class="fas fa-link"></i></a>
+                               data-url="{{ item.download_external_url }}"
+                               onclick="copyLink(this, event, this.dataset.url)"><i class="fas fa-link"></i></a>
                         {% endif %}
                         {% if item.is_viewable %}
-                            <a href="{{ url_for('view_file', filepath=(current_path + '/' + item.name) if current_path else item.name) }}"
+                            <a href="{{ item.view_url }}"
                                class="action-btn view-btn"
                                title="View"
                                target="_blank"
@@ -136,6 +148,52 @@
     </footer>
 
     <script>
+    const uploadToggleBtn = document.getElementById('upload-toggle-btn');
+    const uploadPanel = document.getElementById('upload-panel');
+    const currentPath = uploadPanel.dataset.currentPath || '';
+    const uploadFileInput = document.getElementById('upload-file-input');
+    const uploadStartBtn = document.getElementById('upload-start-btn');
+    const uploadStatus = document.getElementById('upload-status');
+
+    uploadToggleBtn.addEventListener('click', () => {
+        uploadPanel.classList.toggle('hidden');
+    });
+
+    uploadStartBtn.addEventListener('click', async () => {
+        const files = uploadFileInput.files;
+        if (!files || files.length === 0) {
+            uploadStatus.textContent = 'Vui lòng chọn ít nhất một tệp.';
+            return;
+        }
+        uploadStartBtn.disabled = true;
+        let successCount = 0;
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const rel = currentPath ? `${currentPath}/${file.name}` : file.name;
+            uploadStatus.textContent = `Đang tải (${i + 1}/${files.length}): ${file.name}...`;
+            const formData = new FormData();
+            formData.append('target', 'shared');
+            formData.append('relative_path', rel);
+            formData.append('file', file);
+            try {
+                const res = await fetch('/upload', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (!res.ok) {
+                    uploadStatus.textContent = `Lỗi khi tải ${file.name}: ${data.error || res.status}`;
+                    uploadStartBtn.disabled = false;
+                    return;
+                }
+                successCount++;
+            } catch (err) {
+                uploadStatus.textContent = `Lỗi kết nối khi tải ${file.name}: ${err}`;
+                uploadStartBtn.disabled = false;
+                return;
+            }
+        }
+        uploadStatus.textContent = `Đã tải lên thành công ${successCount} tệp. Đang làm mới...`;
+        setTimeout(() => window.location.reload(), 600);
+    });
+
     function showCopyFeedback(element) {
         const originalContent = element.innerHTML;
         const originalTitle = element.title;
